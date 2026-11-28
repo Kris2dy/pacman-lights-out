@@ -1,5 +1,6 @@
 /*
  * File: maze.h
+ Author:Elhanan Sam
  * Purpose: Maze layout, wall lookups and random open cells.
  */
 #ifndef MAZE_H
