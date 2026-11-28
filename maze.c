@@ -136,3 +136,48 @@ Position pick_random_open_cell(char maze_grid[MAZE_SIZE][MAZE_SIZE])
 
     return cell;
 }
+
+/*
+ * Author: El-hanan Sam
+ * Purpose: Reports whether a cell is inside Pac-Man's circle of light.
+ */
+bool is_cell_lit(Position pacman, int row, int col)
+{
+    int row_distance = row - pacman.row;
+    int col_distance = col - pacman.col;
+
+    /* Comparing squared distances avoids needing a square root. */
+    return row_distance * row_distance + col_distance * col_distance
+           <= LIGHT_RADIUS * LIGHT_RADIUS;
+}
+
+/*
+ * Author: El-hanan Sam
+ * Purpose: Records every wall that is currently inside the light.
+ */
+void remember_visible_walls(char maze_grid[MAZE_SIZE][MAZE_SIZE],
+                            bool is_wall_seen[MAZE_SIZE][MAZE_SIZE],
+                            Position pacman)
+{
+    for (int row = 0; row < MAZE_SIZE; row++) {
+        for (int col = 0; col < MAZE_SIZE; col++) {
+            if (is_wall(maze_grid, row, col) &&
+                is_cell_lit(pacman, row, col)) {
+                is_wall_seen[row][col] = true;
+            }
+        }
+    }
+}
+
+/*
+ * Author: El-hanan Sam
+ * Purpose: Reports whether a cell should be drawn at full brightness:
+ *          during a flare, if it holds a power pellet, or if it is lit.
+ */
+bool is_cell_visible(char maze_grid[MAZE_SIZE][MAZE_SIZE], Position pacman,
+                     int row, int col, bool is_flare_active)
+{
+    return is_flare_active ||
+           maze_grid[row][col] == POWER_PELLET_SYMBOL ||
+           is_cell_lit(pacman, row, col);
+}
