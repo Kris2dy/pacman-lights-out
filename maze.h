@@ -28,4 +28,15 @@ void load_maze(char maze_grid[MAZE_SIZE][MAZE_SIZE]);
 bool is_wall(char maze_grid[MAZE_SIZE][MAZE_SIZE], int row, int col);
 Position pick_random_open_cell(char maze_grid[MAZE_SIZE][MAZE_SIZE]);
 
+/*
+ * Author: El-hanan Sam
+ * Purpose: Lights Out visibility functions used by the drawing code.
+ */
+bool is_cell_lit(Position pacman, int row, int col);
+void remember_visible_walls(char maze_grid[MAZE_SIZE][MAZE_SIZE],
+                            bool is_wall_seen[MAZE_SIZE][MAZE_SIZE],
+                            Position pacman);
+bool is_cell_visible(char maze_grid[MAZE_SIZE][MAZE_SIZE], Position pacman,
+                     int row, int col, bool is_flare_active);
+
 #endif
