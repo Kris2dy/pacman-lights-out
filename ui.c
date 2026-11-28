@@ -6,7 +6,7 @@
 #include "ui.h"
 
 /*
- * Author: <full name>
+ * Author: Elhanan Sam
  * Purpose: Starts ncurses with non-blocking keyboard input.
  */
 void init_screen(void)
@@ -20,7 +20,7 @@ void init_screen(void)
 }
 
 /*
- * Author: <full name>
+ * Author: Elhanan Sam
  * Purpose: Restores the terminal before the program exits.
  */
 void close_screen(void)
@@ -29,7 +29,7 @@ void close_screen(void)
 }
 
 /*
- * Author: <full name>
+ * Author: Elhanan Sam
  * Purpose: Draws the visible part of the maze and the HUD.
  */
 void draw_frame(GameState *game_state)
