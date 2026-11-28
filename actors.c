@@ -6,7 +6,7 @@
 #include "actors.h"
 
 /*
- * Author: <full name>
+ * Author: Kiareliz Berrios
  * Purpose: Resets the game state for a new round.
  */
 void init_game(GameState *game_state)
@@ -19,7 +19,7 @@ void init_game(GameState *game_state)
 }
 
 /*
- * Author: <full name>
+ * Author: Kiareliz Berrios
  * Purpose: Moves Pac-Man one cell in the direction of the key pressed.
  */
 void move_pacman(GameState *game_state, int key)
@@ -30,7 +30,7 @@ void move_pacman(GameState *game_state, int key)
 }
 
 /*
- * Author: <full name>
+ * Author: Kiareliz Berrios
  * Purpose: Moves every ghost one step in a random open direction.
  */
 void move_ghosts(Ghost ghost_list[], int ghost_count,

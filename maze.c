@@ -3,7 +3,8 @@
  * Purpose: Builds the 30x30 maze, places the 150 Pac-Dots and the 4 power
  *          pellets, and answers questions about the maze (walls, open cells,
  *          dots left).
- * Author: Shania (world builder), on top of Sam's starter stubs
+ * Authors: Shania (world builder: maze layout, dots, pellets, open cells)
+ *          Elhanan Sam (is_wall and the Lights Out visibility functions)
  */
 #include <stdlib.h>
 #include "maze.h"
@@ -63,14 +64,14 @@ static bool is_pacman_start(int row, int col)
 /*
  * Author: Shania
  * Purpose: Copies the hand-drawn layout into the game's maze grid, turning
- *          each character into a WALL_TILE or an EMPTY_TILE.
+ *          each character into a WALL_SYMBOL or an EMPTY_SYMBOL.
  */
 static void copy_layout_into_grid(char maze_grid[MAZE_SIZE][MAZE_SIZE])
 {
     for (int row = 0; row < MAZE_SIZE; row++) {
         for (int col = 0; col < MAZE_SIZE; col++) {
             bool is_layout_wall = (MAZE_LAYOUT[row][col] == '#');
-            maze_grid[row][col] = is_layout_wall ? WALL_TILE : EMPTY_TILE;
+            maze_grid[row][col] = is_layout_wall ? WALL_SYMBOL : EMPTY_SYMBOL;
         }
     }
 }
@@ -114,7 +115,7 @@ static void spread_dots_evenly(char maze_grid[MAZE_SIZE][MAZE_SIZE])
             spots_seen++;
             int dots_wanted_so_far = spots_seen * TOTAL_DOTS / dot_spot_count;
             if (dots_placed < dots_wanted_so_far) {
-                maze_grid[row][col] = DOT_TILE;
+                maze_grid[row][col] = DOT_SYMBOL;
                 dots_placed++;
             }
         }
@@ -132,8 +133,8 @@ static void place_power_pellets(char maze_grid[MAZE_SIZE][MAZE_SIZE])
     int pellets_placed = 0;
     while (pellets_placed < POWER_PELLET_COUNT) {
         Position spot = pick_random_open_cell(maze_grid);
-        if (maze_grid[spot.row][spot.col] == EMPTY_TILE) {
-            maze_grid[spot.row][spot.col] = POWER_PELLET_TILE;
+        if (maze_grid[spot.row][spot.col] == EMPTY_SYMBOL) {
+            maze_grid[spot.row][spot.col] = POWER_PELLET_SYMBOL;
             pellets_placed++;
         }
     }
@@ -153,16 +154,16 @@ void load_maze(char maze_grid[MAZE_SIZE][MAZE_SIZE])
 }
 
 /*
- * Author: Sam (starter code), comment added by Shania
- * Purpose: Returns true if (row, col) is a wall. Anything outside the maze
- *          also counts as a wall, so nobody can walk off the edge.
+ * Author: Elhanan Sam
+ * Purpose: Reports whether a cell is a wall or outside the maze, so nobody
+ *          can walk through walls or off the edge.
  */
 bool is_wall(char maze_grid[MAZE_SIZE][MAZE_SIZE], int row, int col)
 {
     if (row < 0 || row >= MAZE_SIZE || col < 0 || col >= MAZE_SIZE) {
         return true;
     }
-    return maze_grid[row][col] == WALL_TILE;
+    return maze_grid[row][col] == WALL_SYMBOL;
 }
 
 /*
@@ -223,10 +224,55 @@ int count_dots_left(char maze_grid[MAZE_SIZE][MAZE_SIZE])
     int dots_left = 0;
     for (int row = 0; row < MAZE_SIZE; row++) {
         for (int col = 0; col < MAZE_SIZE; col++) {
-            if (maze_grid[row][col] == DOT_TILE) {
+            if (maze_grid[row][col] == DOT_SYMBOL) {
                 dots_left++;
             }
         }
     }
     return dots_left;
+}
+
+/*
+ * Author: Elhanan Sam
+ * Purpose: Reports whether a cell is inside Pac-Man's circle of light.
+ */
+bool is_cell_lit(Position pacman, int row, int col)
+{
+    int row_distance = row - pacman.row;
+    int col_distance = col - pacman.col;
+
+    /* Comparing squared distances avoids needing a square root. */
+    return row_distance * row_distance + col_distance * col_distance
+           <= LIGHT_RADIUS * LIGHT_RADIUS;
+}
+
+/*
+ * Author: Elhanan Sam
+ * Purpose: Records every wall that is currently inside the light.
+ */
+void remember_visible_walls(char maze_grid[MAZE_SIZE][MAZE_SIZE],
+                            bool is_wall_seen[MAZE_SIZE][MAZE_SIZE],
+                            Position pacman)
+{
+    for (int row = 0; row < MAZE_SIZE; row++) {
+        for (int col = 0; col < MAZE_SIZE; col++) {
+            if (is_wall(maze_grid, row, col) &&
+                is_cell_lit(pacman, row, col)) {
+                is_wall_seen[row][col] = true;
+            }
+        }
+    }
+}
+
+/*
+ * Author: Elhanan Sam
+ * Purpose: Reports whether a cell should be drawn at full brightness:
+ *          during a flare, if it holds a power pellet, or if it is lit.
+ */
+bool is_cell_visible(char maze_grid[MAZE_SIZE][MAZE_SIZE], Position pacman,
+                     int row, int col, bool is_flare_active)
+{
+    return is_flare_active ||
+           maze_grid[row][col] == POWER_PELLET_SYMBOL ||
+           is_cell_lit(pacman, row, col);
 }
