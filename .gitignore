@@ -1,0 +1,6 @@
+pacman
+*.o
+*.d
+core
+.vscode/
+.DS_Store

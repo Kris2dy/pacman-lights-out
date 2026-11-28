@@ -1,0 +1,5 @@
+{
+  "name": "pacman-lights-out",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y build-essential libncurses-dev"
+}
