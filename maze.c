@@ -12,43 +12,51 @@
 /* How many random guesses to try before falling back to a full scan. */
 #define MAX_RANDOM_PICK_TRIES 1000
 
+/* How many hand-drawn maze layouts there are to pick from. */
+#define MAZE_LAYOUT_COUNT 1
+
 /*
- * The hand-drawn maze. '#' is a wall and ' ' is an open corridor.
- * It is left/right symmetric, every corridor connects to every other one,
- * and there are no dead ends, so randomly moving ghosts never get stuck.
- * Row 1, column 1 (top-left corner) is where Pac-Man starts.
+ * Author: Shania
+ * Purpose: The hand-drawn mazes. '#' is a wall and ' ' is an open corridor.
+ *          Each one is left/right symmetric, every corridor connects to every
+ *          other one, and there are no dead ends, so randomly moving ghosts
+ *          never get stuck. Row 1, column 1 (top-left) is Pac-Man's start.
+ *          load_maze picks one of these at random each game.
  */
-static const char MAZE_LAYOUT[MAZE_SIZE][MAZE_SIZE + 1] = {
-    "##############################",
-    "#                            #",
-    "# ### ##### ###### ##### ### #",
-    "# ### ##### ###### ##### ### #",
-    "#                            #",
-    "# ### # ############## # ### #",
-    "#     #     #    #     #     #",
-    "##### ##### # ## # ##### #####",
-    "##### #       ##       # #####",
-    "##### # ### ###### ### # #####",
-    "#       #            #       #",
-    "# ##### # ####  #### # ##### #",
-    "# #         #    #         # #",
-    "# # ##### # # ## # # ##### # #",
-    "#   #   # #   ##   # #   #   #",
-    "### # # # ### ## ### # # # ###",
-    "#     #       ##       #     #",
-    "# ### ##### ###### ##### ### #",
-    "#   #     #        #     #   #",
-    "### ##### # ##  ## # ##### ###",
-    "#         # #    # #         #",
-    "# ##### # # # ## # # # ##### #",
-    "#     # #     ##     # #     #",
-    "##### # ##### ## ##### # #####",
-    "#     #       ##       #     #",
-    "# ### ##### ###### ##### ### #",
-    "# #   #                #   # #",
-    "# # # # ######  ###### # # # #",
-    "#   #                    #   #",
-    "##############################"
+static const char MAZE_LAYOUTS[MAZE_LAYOUT_COUNT][MAZE_SIZE][MAZE_SIZE + 1] = {
+    /* Layout 1: the original maze */
+    {
+        "##############################",
+        "#                            #",
+        "# ### ##### ###### ##### ### #",
+        "# ### ##### ###### ##### ### #",
+        "#                            #",
+        "# ### # ############## # ### #",
+        "#     #     #    #     #     #",
+        "##### ##### # ## # ##### #####",
+        "##### #       ##       # #####",
+        "##### # ### ###### ### # #####",
+        "#       #            #       #",
+        "# ##### # ####  #### # ##### #",
+        "# #         #    #         # #",
+        "# # ##### # # ## # # ##### # #",
+        "#   #   # #   ##   # #   #   #",
+        "### # # # ### ## ### # # # ###",
+        "#     #       ##       #     #",
+        "# ### ##### ###### ##### ### #",
+        "#   #     #        #     #   #",
+        "### ##### # ##  ## # ##### ###",
+        "#         # #    # #         #",
+        "# ##### # # # ## # # # ##### #",
+        "#     # #     ##     # #     #",
+        "##### # ##### ## ##### # #####",
+        "#     #       ##       #     #",
+        "# ### ##### ###### ##### ### #",
+        "# #   #                #   # #",
+        "# # # # ######  ###### # # # #",
+        "#   #                    #   #",
+        "##############################"
+    }
 };
 
 /*
@@ -63,14 +71,15 @@ static bool is_pacman_start(int row, int col)
 
 /*
  * Author: Shania
- * Purpose: Copies the hand-drawn layout into the game's maze grid, turning
- *          each character into a WALL_SYMBOL or an EMPTY_SYMBOL.
+ * Purpose: Copies hand-drawn layout number layout_index into the game's maze
+ *          grid, turning each character into a WALL_SYMBOL or an EMPTY_SYMBOL.
  */
-static void copy_layout_into_grid(char maze_grid[MAZE_SIZE][MAZE_SIZE])
+static void copy_layout_into_grid(char maze_grid[MAZE_SIZE][MAZE_SIZE],
+                                  int layout_index)
 {
     for (int row = 0; row < MAZE_SIZE; row++) {
         for (int col = 0; col < MAZE_SIZE; col++) {
-            bool is_layout_wall = (MAZE_LAYOUT[row][col] == '#');
+            bool is_layout_wall = (MAZE_LAYOUTS[layout_index][row][col] == '#');
             maze_grid[row][col] = is_layout_wall ? WALL_SYMBOL : EMPTY_SYMBOL;
         }
     }
@@ -142,13 +151,14 @@ static void place_power_pellets(char maze_grid[MAZE_SIZE][MAZE_SIZE])
 
 /*
  * Author: Shania
- * Purpose: Builds a fresh maze for a new game: walls from the layout,
- *          150 evenly spread dots, and 4 randomly placed power pellets.
- *          Call srand() once in main() before this so pellets move each game.
+ * Purpose: Builds a fresh maze for a new game: picks one of the layouts at
+ *          random, then adds 150 evenly spread dots and 4 randomly placed
+ *          power pellets. main() calls srand() first, so each game differs.
  */
 void load_maze(char maze_grid[MAZE_SIZE][MAZE_SIZE])
 {
-    copy_layout_into_grid(maze_grid);
+    int layout_index = rand() % MAZE_LAYOUT_COUNT;
+    copy_layout_into_grid(maze_grid, layout_index);
     spread_dots_evenly(maze_grid);
     place_power_pellets(maze_grid);
 }
