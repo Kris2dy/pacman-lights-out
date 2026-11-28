@@ -6,7 +6,7 @@
 #include "maze.h"
 
 /*
- * Author: <full name>
+ * Author: Elhanan Sam
  * Purpose: Fills the grid with the starting maze.
  */
 void load_maze(char maze_grid[MAZE_SIZE][MAZE_SIZE])
@@ -16,7 +16,7 @@ void load_maze(char maze_grid[MAZE_SIZE][MAZE_SIZE])
 }
 
 /*
- * Author: <full name>
+ * Author: Elhanan Sam
  * Purpose: Reports whether a cell is a wall or outside the maze.
  */
 bool is_wall(char maze_grid[MAZE_SIZE][MAZE_SIZE], int row, int col)
@@ -28,7 +28,7 @@ bool is_wall(char maze_grid[MAZE_SIZE][MAZE_SIZE], int row, int col)
 }
 
 /*
- * Author: <full name>
+ * Author: Elhanan Sam
  * Purpose: Chooses a random cell that is not a wall.
  */
 Position pick_random_open_cell(char maze_grid[MAZE_SIZE][MAZE_SIZE])
