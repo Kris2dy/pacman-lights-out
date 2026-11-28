@@ -1,0 +1,1 @@
+# pacman-lights-out
