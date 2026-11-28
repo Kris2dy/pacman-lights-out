@@ -18,10 +18,5 @@
 #define PACMAN_START_COL        1
 #define CELL_WIDTH              2
 #define TICK_MILLISECONDS       150
-/* Maze tiles: the character stored in each cell of maze_grid.
- * Added by Shania Pagan (world builder) for the maze code. */
-#define WALL_TILE               '#'
-#define DOT_TILE                '.'
-#define POWER_PELLET_TILE       'O'
-#define EMPTY_TILE              ' '
+
 #endif
