@@ -8,7 +8,7 @@
 #include "ui.h"
 
 /*
- * Author: <full name>
+ * Author: Elhanan Sam
  * Purpose: Sets up the game and runs the loop until the player quits.
  */
 int main(void)
