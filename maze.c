@@ -1,40 +1,232 @@
 /*
  * File: maze.c
- * Purpose: Maze layout, wall lookups and random open cells.
+ * Purpose: Builds the 30x30 maze, places the 150 Pac-Dots and the 4 power
+ *          pellets, and answers questions about the maze (walls, open cells,
+ *          dots left).
+ * Author: Shania (world builder), on top of Sam's starter stubs
  */
-#include <string.h>
+#include <stdlib.h>
 #include "maze.h"
 
+/* How many random guesses to try before falling back to a full scan. */
+#define MAX_RANDOM_PICK_TRIES 1000
+
 /*
- * Author: <full name>
- * Purpose: Fills the grid with the starting maze.
+ * The hand-drawn maze. '#' is a wall and ' ' is an open corridor.
+ * It is left/right symmetric, every corridor connects to every other one,
+ * and there are no dead ends, so randomly moving ghosts never get stuck.
+ * Row 1, column 1 (top-left corner) is where Pac-Man starts.
  */
-void load_maze(char maze_grid[MAZE_SIZE][MAZE_SIZE])
+static const char MAZE_LAYOUT[MAZE_SIZE][MAZE_SIZE + 1] = {
+    "##############################",
+    "#                            #",
+    "# ### ##### ###### ##### ### #",
+    "# ### ##### ###### ##### ### #",
+    "#                            #",
+    "# ### # ############## # ### #",
+    "#     #     #    #     #     #",
+    "##### ##### # ## # ##### #####",
+    "##### #       ##       # #####",
+    "##### # ### ###### ### # #####",
+    "#       #            #       #",
+    "# ##### # ####  #### # ##### #",
+    "# #         #    #         # #",
+    "# # ##### # # ## # # ##### # #",
+    "#   #   # #   ##   # #   #   #",
+    "### # # # ### ## ### # # # ###",
+    "#     #       ##       #     #",
+    "# ### ##### ###### ##### ### #",
+    "#   #     #        #     #   #",
+    "### ##### # ##  ## # ##### ###",
+    "#         # #    # #         #",
+    "# ##### # # # ## # # # ##### #",
+    "#     # #     ##     # #     #",
+    "##### # ##### ## ##### # #####",
+    "#     #       ##       #     #",
+    "# ### ##### ###### ##### ### #",
+    "# #   #                #   # #",
+    "# # # # ######  ###### # # # #",
+    "#   #                    #   #",
+    "##############################"
+};
+
+/*
+ * Author: Shania
+ * Purpose: Tells whether (row, col) is Pac-Man's starting cell, so we never
+ *          put a dot, pellet or ghost right on top of him.
+ */
+static bool is_pacman_start(int row, int col)
 {
-    /* TODO: replace with the hand-designed 30 x 30 layout and place dots. */
-    memset(maze_grid, ' ', MAZE_SIZE * MAZE_SIZE);
+    return row == PACMAN_START_ROW && col == PACMAN_START_COL;
 }
 
 /*
- * Author: <full name>
- * Purpose: Reports whether a cell is a wall or outside the maze.
+ * Author: Shania
+ * Purpose: Copies the hand-drawn layout into the game's maze grid, turning
+ *          each character into a WALL_TILE or an EMPTY_TILE.
+ */
+static void copy_layout_into_grid(char maze_grid[MAZE_SIZE][MAZE_SIZE])
+{
+    for (int row = 0; row < MAZE_SIZE; row++) {
+        for (int col = 0; col < MAZE_SIZE; col++) {
+            bool is_layout_wall = (MAZE_LAYOUT[row][col] == '#');
+            maze_grid[row][col] = is_layout_wall ? WALL_TILE : EMPTY_TILE;
+        }
+    }
+}
+
+/*
+ * Author: Shania
+ * Purpose: Counts the open cells that can hold a dot (every non-wall cell
+ *          except Pac-Man's start).
+ */
+static int count_dot_spots(char maze_grid[MAZE_SIZE][MAZE_SIZE])
+{
+    int dot_spot_count = 0;
+    for (int row = 0; row < MAZE_SIZE; row++) {
+        for (int col = 0; col < MAZE_SIZE; col++) {
+            if (!is_wall(maze_grid, row, col) && !is_pacman_start(row, col)) {
+                dot_spot_count++;
+            }
+        }
+    }
+    return dot_spot_count;
+}
+
+/*
+ * Author: Shania
+ * Purpose: Places exactly TOTAL_DOTS dots, spread evenly over the open cells.
+ *          We walk the cells in reading order; each cell moves a running
+ *          "share" forward by TOTAL_DOTS / dot_spot_count, and a dot is
+ *          dropped every time the share passes the next whole number.
+ */
+static void spread_dots_evenly(char maze_grid[MAZE_SIZE][MAZE_SIZE])
+{
+    int dot_spot_count = count_dot_spots(maze_grid);
+    int spots_seen = 0;
+    int dots_placed = 0;
+
+    for (int row = 0; row < MAZE_SIZE; row++) {
+        for (int col = 0; col < MAZE_SIZE; col++) {
+            if (is_wall(maze_grid, row, col) || is_pacman_start(row, col)) {
+                continue;
+            }
+            spots_seen++;
+            int dots_wanted_so_far = spots_seen * TOTAL_DOTS / dot_spot_count;
+            if (dots_placed < dots_wanted_so_far) {
+                maze_grid[row][col] = DOT_TILE;
+                dots_placed++;
+            }
+        }
+    }
+}
+
+/*
+ * Author: Shania
+ * Purpose: Puts POWER_PELLET_COUNT power pellets on random empty cells
+ *          (cells with no wall and no dot), so the dot count stays 150.
+ *          The pellets land in different places every game.
+ */
+static void place_power_pellets(char maze_grid[MAZE_SIZE][MAZE_SIZE])
+{
+    int pellets_placed = 0;
+    while (pellets_placed < POWER_PELLET_COUNT) {
+        Position spot = pick_random_open_cell(maze_grid);
+        if (maze_grid[spot.row][spot.col] == EMPTY_TILE) {
+            maze_grid[spot.row][spot.col] = POWER_PELLET_TILE;
+            pellets_placed++;
+        }
+    }
+}
+
+/*
+ * Author: Shania
+ * Purpose: Builds a fresh maze for a new game: walls from the layout,
+ *          150 evenly spread dots, and 4 randomly placed power pellets.
+ *          Call srand() once in main() before this so pellets move each game.
+ */
+void load_maze(char maze_grid[MAZE_SIZE][MAZE_SIZE])
+{
+    copy_layout_into_grid(maze_grid);
+    spread_dots_evenly(maze_grid);
+    place_power_pellets(maze_grid);
+}
+
+/*
+ * Author: Sam (starter code), comment added by Shania
+ * Purpose: Returns true if (row, col) is a wall. Anything outside the maze
+ *          also counts as a wall, so nobody can walk off the edge.
  */
 bool is_wall(char maze_grid[MAZE_SIZE][MAZE_SIZE], int row, int col)
 {
     if (row < 0 || row >= MAZE_SIZE || col < 0 || col >= MAZE_SIZE) {
         return true;
     }
-    return maze_grid[row][col] == '#';
+    return maze_grid[row][col] == WALL_TILE;
 }
 
 /*
- * Author: <full name>
- * Purpose: Chooses a random cell that is not a wall.
+ * Author: Shania
+ * Purpose: Picks a random cell that is not a wall and is not Pac-Man's
+ *          start. Used for power pellets and ghost spawn spots.
  */
 Position pick_random_open_cell(char maze_grid[MAZE_SIZE][MAZE_SIZE])
 {
-   
-    (void)maze_grid;
+    Position no_cell_avoided = { -MAZE_SIZE, -MAZE_SIZE };
+    return pick_random_open_cell_far_from(maze_grid, no_cell_avoided, 0);
+}
+
+/*
+ * Author: Shania
+ * Purpose: Picks a random open cell that is at least min_distance steps
+ *          (rows + columns) away from avoid_position. Ghosts can use this with
+ *          GHOST_SPAWN_DISTANCE so they never spawn right next to Pac-Man.
+ *          If no random guess works, it scans for the first cell that does.
+ */
+Position pick_random_open_cell_far_from(char maze_grid[MAZE_SIZE][MAZE_SIZE],
+                                        Position avoid_position, int min_distance)
+{
+    for (int attempt = 0; attempt < MAX_RANDOM_PICK_TRIES; attempt++) {
+        Position guess = { rand() % MAZE_SIZE, rand() % MAZE_SIZE };
+        int distance = abs(guess.row - avoid_position.row)
+                     + abs(guess.col - avoid_position.col);
+        if (!is_wall(maze_grid, guess.row, guess.col)
+            && !is_pacman_start(guess.row, guess.col)
+            && distance >= min_distance) {
+            return guess;
+        }
+    }
+
+    /* Backup plan: take the first open cell that is far enough away. */
+    for (int row = 0; row < MAZE_SIZE; row++) {
+        for (int col = 0; col < MAZE_SIZE; col++) {
+            int distance = abs(row - avoid_position.row) + abs(col - avoid_position.col);
+            if (!is_wall(maze_grid, row, col) && !is_pacman_start(row, col)
+                && distance >= min_distance) {
+                Position found = { row, col };
+                return found;
+            }
+        }
+    }
+
     Position start = { PACMAN_START_ROW, PACMAN_START_COL };
     return start;
+}
+
+/*
+ * Author: Shania
+ * Purpose: Counts the Pac-Dots still left in the maze. When this reaches 0,
+ *          Pac-Man has eaten them all and the player wins.
+ */
+int count_dots_left(char maze_grid[MAZE_SIZE][MAZE_SIZE])
+{
+    int dots_left = 0;
+    for (int row = 0; row < MAZE_SIZE; row++) {
+        for (int col = 0; col < MAZE_SIZE; col++) {
+            if (maze_grid[row][col] == DOT_TILE) {
+                dots_left++;
+            }
+        }
+    }
+    return dots_left;
 }
