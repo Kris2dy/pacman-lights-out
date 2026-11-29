@@ -20,11 +20,11 @@ int main(void)
     init_game(&game_state);
     init_screen();
 
-    while (key != 'q' && key != 'Q') {
+   while (key != 'q' && key != 'Q' &&
+           !game_state.has_won && !game_state.has_lost) {
         draw_frame(&game_state);
         key = getch();
-        move_pacman(&game_state, key);
-        move_ghosts(game_state.ghosts, GHOST_COUNT, game_state.maze_grid);
+        update_game_tick(&game_state, key, get_time_seconds());
     }
 
     close_screen();
