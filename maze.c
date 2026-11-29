@@ -1,6 +1,6 @@
 /*
  * File: maze.c
- * Purpose: Builds the 30x30 maze, places the 150 Pac-Dots and the 4 power
+ * Purpose: Builds the 30x30 maze (one of two layouts, chosen at random), places the 150 Pac-Dots and the 4 power
  *          pellets, and answers questions about the maze (walls, open cells,
  *          dots left).
  * Authors: Shania (world builder: maze layout, dots, pellets, open cells)
@@ -13,7 +13,7 @@
 #define MAX_RANDOM_PICK_TRIES 1000
 
 /* How many hand-drawn maze layouts there are to pick from. */
-#define MAZE_LAYOUT_COUNT 1
+#define MAZE_LAYOUT_COUNT 2
 
 /*
  * Author: Shania
@@ -55,6 +55,39 @@ static const char MAZE_LAYOUTS[MAZE_LAYOUT_COUNT][MAZE_SIZE][MAZE_SIZE + 1] = {
         "# #   #                #   # #",
         "# # # # ######  ###### # # # #",
         "#   #                    #   #",
+        "##############################"
+    },
+    /* Layout 2: the second maze */
+    {
+        "##############################",
+        "#                            #",
+        "# # # #### # #### # #### # # #",
+        "# # # #    #      #    # # # #",
+        "#   # # ## ###  ### ## # #   #",
+        "### #   #            #   # ###",
+        "#   ### # ####  #### # ###   #",
+        "# #     #    #  #    #     # #",
+        "# ##### #### #  # #### ##### #",
+        "#     #      #  #      #     #",
+        "##### # #### #### #### # #####",
+        "#     # #            # #     #",
+        "# ### # # ####  #### # # ### #",
+        "# #     # #        # #     # #",
+        "# # ##### # ###### # ##### # #",
+        "#   #     #        #     #   #",
+        "# # # ### ####  #### ### # # #",
+        "# #   #       ##       #   # #",
+        "# ##### ##### ## ##### ##### #",
+        "#       #     ##     #       #",
+        "### # # # ### ## ### # # # ###",
+        "#   # #   #   ##   #   # #   #",
+        "# ### ##### # ## # ##### ### #",
+        "#   #     # #    # #     #   #",
+        "### ##### # ##  ## # ##### ###",
+        "#         #        #         #",
+        "# ####### # ##  ## # ####### #",
+        "# #     #   #    #   #     # #",
+        "#   ###   #   ##   #   ###   #",
         "##############################"
     }
 };
