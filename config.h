@@ -19,4 +19,11 @@
 #define CELL_WIDTH              2
 #define TICK_MILLISECONDS       150
 
+/* Added by Gameplay (Kiareliz Berrios) */
+#define FLICKER_PERIOD_SECONDS  0.25
+#define DANGER_MAX_DISTANCE     12
+#define POINTS_PER_DOT          10
+#define POINTS_PER_PELLET       50
+#define POINTS_PER_GHOST        200
+
 #endif
