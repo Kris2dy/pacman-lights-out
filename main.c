@@ -25,23 +25,6 @@ static bool is_restart_key(int key)
     return key == 'r' || key == 'R';
 }
 
-/*
- * Author: Elhanan Sam
- * Purpose: True if the key asks to quit the program.
- */
-static bool is_quit_key(int key)
-{
-    return key == 'q' || key == 'Q';
-}
-
-/*
- * Author: Elhanan Sam
- * Purpose: True if the key asks to start a new game.
- */
-static bool is_restart_key(int key)
-{
-    return key == 'r' || key == 'R';
-}
 
 /*
  * Author: Elhanan Sam
