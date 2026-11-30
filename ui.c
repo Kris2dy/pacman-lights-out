@@ -39,14 +39,15 @@ void init_screen(void)
 
     if (has_colors()) {
         start_color();
-        init_pair(PAIR_WALL, COLOR_BLUE, COLOR_BLACK);
-        init_pair(PAIR_DOT, COLOR_WHITE, COLOR_BLACK);
-        init_pair(PAIR_PELLET, COLOR_YELLOW, COLOR_BLACK);
-        init_pair(PAIR_PACMAN, COLOR_YELLOW, COLOR_BLACK);
-        init_pair(PAIR_GHOST, COLOR_RED, COLOR_BLACK);
-        init_pair(PAIR_SCARED_GHOST, COLOR_CYAN, COLOR_BLACK);
-        init_pair(PAIR_DANGER, COLOR_RED, COLOR_BLACK);
-        init_pair(PAIR_TEXT, COLOR_WHITE, COLOR_BLACK);
+        use_default_colors();   /* keep the terminal's own background */
+        init_pair(PAIR_WALL, COLOR_BLUE, -1);
+        init_pair(PAIR_DOT, COLOR_WHITE, -1);
+        init_pair(PAIR_PELLET, COLOR_YELLOW, -1);
+        init_pair(PAIR_PACMAN, COLOR_YELLOW, -1);
+        init_pair(PAIR_GHOST, COLOR_RED, -1);
+        init_pair(PAIR_SCARED_GHOST, COLOR_CYAN, -1);
+        init_pair(PAIR_DANGER, COLOR_RED, -1);
+        init_pair(PAIR_TEXT, COLOR_WHITE, -1);
     }
 }
 
