@@ -33,8 +33,8 @@ Then:
 
 | Role | Files | Owner |
 |---|---|---|
-| World builder | `maze.c`, `maze.h` | Shania Pagan |
+| World builder | `maze.c`, `maze.h` | Elhanan Sam |
 | Gameplay | `actors.c`, `actors.h` | Kiareliz Berrios |
-| Engine and presentation | `main.c`, `ui.c`, `ui.h`, `Makefile` | Elhanan K. Sam |
+| Engine and presentation | `main.c`, `ui.c`, `ui.h`, `Makefile` | Shania Pagan|
 
 `config.h` is shared. See [CONTRIBUTING.md](CONTRIBUTING.md).
