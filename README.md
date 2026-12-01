@@ -4,7 +4,7 @@ CS 355 final project, written in C with ncurses. The power is out in the maze:
 Pac-Man sees only a small circle around itself, and each power pellet is a flare
 that lights the whole maze for 10 seconds.
 
-**Status:** Done
+**Status:** Done and fully playable. Each game picks one of two maze layouts at random.
 
 ## Build and run
 
@@ -16,6 +16,12 @@ Then:
 
     make
     ./pacman
+
+Use a dark terminal theme and a terminal big enough for the 30 x 30 maze.
+
+## Controls
+- Arrow keys or WASD: move
+- Q: quit
 
 ## Rules
 - 30 x 30 maze, Pac-Man starts top left
@@ -33,8 +39,13 @@ Then:
 
 | Role | Files | Owner |
 |---|---|---|
-| World builder | `maze.c`, `maze.h` | Elhanan Sam |
+| World builder | `maze.c`, `maze.h` | Shania Pagan |
 | Gameplay | `actors.c`, `actors.h` | Kiareliz Berrios |
-| Engine and presentation | `main.c`, `ui.c`, `ui.h`, `Makefile` | Shania Pagan|
+| Engine and presentation | `main.c`, `ui.c`, `ui.h`, `Makefile` | Elhanan Sam |
 
 `config.h` is shared. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Who did what
+- **Shania Pagan:** both maze layouts, dot and power pellet placement, requirements check, play-testing, README
+- **Kiareliz Berrios:** ghosts, power pellets, win and loss rules, the Lights Out twist (darkness, danger meter, flare flicker)
+- **Elhanan Sam:** repo setup, Makefile, game loop, screen drawing, PR reviews and merges
