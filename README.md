@@ -4,7 +4,7 @@ CS 355 final project, written in C with ncurses. The power is out in the maze:
 Pac-Man sees only a small circle around itself, and each power pellet is a flare
 that lights the whole maze for 10 seconds.
 
-**Status:** starter skeleton. It builds and opens a screen; game logic is marked `TODO`.
+**Status:** Done
 
 ## Build and run
 
